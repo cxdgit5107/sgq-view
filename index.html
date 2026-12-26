@@ -559,6 +559,18 @@
 #roBar .roBadge{background:#eaf1ff;color:#3482ff;font-weight:700;border-radius:999px;padding:3px 10px;flex:none}
 #roBar .roTip{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #roBar button{border:0;background:#eaf1ff;color:#3482ff;font-weight:700;border-radius:999px;padding:6px 13px;font-size:12.5px;font-family:inherit;cursor:pointer;flex:none}
+#roShot{background:#3482ff;color:#fff!important}
+#roShotMask{position:fixed;inset:0;z-index:99998;background:rgba(16,22,34,.62);display:flex;align-items:center;justify-content:center;padding:16px}
+#roShotMask .shot-card{width:100%;max-width:520px;max-height:92vh;background:#fff;border-radius:18px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.28)}
+#roShotMask .shot-head{padding:14px 16px 10px;font-size:14px;color:#20293a;display:flex;flex-direction:column;gap:3px}
+#roShotMask .shot-head b{font-size:15px}
+#roShotMask .shot-head span{font-size:12px;color:#8a93a5}
+#roShotMask .shot-body{flex:1 1 auto;overflow:auto;padding:0 12px;background:#f4f6fa}
+#roShotMask .shot-body img{display:block;width:100%;height:auto;border-radius:6px}
+#roShotMask .shot-foot{display:flex;gap:10px;padding:12px 16px 14px}
+#roShotMask .shot-foot button{flex:1;height:42px;border:0;border-radius:12px;font-size:14px;font-weight:700;font-family:inherit;cursor:pointer}
+#roShotMask #roShotSave{background:#3482ff;color:#fff}
+#roShotMask #roShotClose{background:#eef1f6;color:#4a5365}
 #sgqLock{position:fixed;inset:0;z-index:99999;background:linear-gradient(160deg,#eef4ff,#f7f9fc 55%,#eef7f2);display:flex;align-items:center;justify-content:center;padding:22px;font-family:inherit}
 #sgqLock .lk{width:100%;max-width:330px;background:#fff;border-radius:22px;box-shadow:0 18px 50px rgba(20,30,50,.14);padding:24px 22px 20px;text-align:center}
 #sgqLock .lk-logo{font-size:21px;font-weight:800;color:#3482ff;letter-spacing:.5px}
@@ -3257,14 +3269,328 @@ async function bootApp(){
     });
   }
 
+  /* ---------- 生成汇报图 / 台账图（纯 Canvas 绘制，不依赖外部库） ---------- */
+  var CFONT = '"Microsoft YaHei","PingFang SC","Hiragino Sans GB",sans-serif';
+
+  function rr(ctx, x, y, w, h, r){
+    var rr2 = Math.min(r, h/2, w/2);
+    ctx.beginPath();
+    ctx.moveTo(x+rr2, y);
+    ctx.lineTo(x+w-rr2, y); ctx.quadraticCurveTo(x+w, y, x+w, y+rr2);
+    ctx.lineTo(x+w, y+h-rr2); ctx.quadraticCurveTo(x+w, y+h, x+w-rr2, y+h);
+    ctx.lineTo(x+rr2, y+h); ctx.quadraticCurveTo(x, y+h, x, y+h-rr2);
+    ctx.lineTo(x, y+rr2); ctx.quadraticCurveTo(x, y, x+rr2, y);
+    ctx.closePath();
+  }
+
+  function qCell(m, s, mu, su){
+    var main = (nonZero(m) ? (fmtNum(m) + (mu || '')) : '');
+    var sub = (su && nonZero(s)) ? (fmtNum(s) + su) : '';
+    return {t: main || '—', s: sub};
+  }
+
+  function rowH(cells){
+    var hasSub = false, hasBar = false;
+    cells.forEach(function(c){
+      if(!c) return;
+      if(c.s) hasSub = true;
+      if(c.bar !== undefined && c.bar !== null) hasBar = true;
+    });
+    return 46 + (hasSub ? 22 : 0) + (hasBar ? 28 : 0);
+  }
+
+  function drawHeader(ctx, W, title, subLines){
+    var g = ctx.createLinearGradient(0, 0, W, 180);
+    g.addColorStop(0, '#2f6fe0'); g.addColorStop(1, '#3f9df0');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, 158);
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 38px ' + CFONT;
+    ctx.fillText(title, 34, 58);
+    ctx.font = '22px ' + CFONT; ctx.fillStyle = 'rgba(255,255,255,.94)';
+    subLines.forEach(function(t, i){ ctx.fillText(t, 34, 106 + i * 28); });
+  }
+
+  function drawTable(ctx, x0, y0, cols, rows){
+    var w = 0;
+    cols.forEach(function(c){ w += c.w; });
+    var headH = 56;
+    ctx.fillStyle = '#eef4ff';
+    rr(ctx, x0, y0, w, headH, 10); ctx.fill();
+    ctx.fillStyle = '#3f7ae0'; ctx.font = 'bold 24px ' + CFONT;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    var cx = x0;
+    cols.forEach(function(c){
+      if(c.align === 'left'){ ctx.textAlign = 'left'; ctx.fillText(c.label, cx + 16, y0 + headH/2); }
+      else { ctx.textAlign = 'center'; ctx.fillText(c.label, cx + c.w/2, y0 + headH/2); }
+      cx += c.w;
+    });
+    var y = y0 + headH;
+    rows.forEach(function(r, i){
+      var h = rowH(r.cells);
+      if(i % 2 === 1){ ctx.fillStyle = '#fafbfd'; ctx.fillRect(x0, y, w, h); }
+      ctx.strokeStyle = '#eef1f6'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(x0, y + h - 0.5); ctx.lineTo(x0 + w, y + h - 0.5); ctx.stroke();
+      var cx2 = x0;
+      cols.forEach(function(c, j){
+        var cell = r.cells[j] || {};
+        var left = c.align === 'left';
+        var tx = left ? cx2 + 16 : cx2 + c.w/2;
+        var hasBar = cell.bar !== undefined && cell.bar !== null;
+        var hh = 26 + (cell.s ? 24 : 0) + (hasBar ? 20 : 0);
+        var top = y + (h - hh) / 2;
+        ctx.textAlign = left ? 'left' : 'center';
+        if(cell.t !== undefined && cell.t !== null){
+          ctx.font = (cell.b ? 'bold ' : '') + '25px ' + CFONT;
+          ctx.fillStyle = cell.c || '#2b3240';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(String(cell.t), tx, top + 13);
+        }
+        if(cell.s){
+          ctx.font = '20px ' + CFONT; ctx.fillStyle = '#8a93a5'; ctx.textBaseline = 'middle';
+          ctx.fillText(cell.s, tx, top + 13 + 24);
+        }
+        if(hasBar){
+          var bw = 78, bx = tx - bw/2, by = top + 26 + (cell.s ? 24 : 0) + 5;
+          ctx.fillStyle = '#e8eef8'; rr(ctx, bx, by, bw, 8, 4); ctx.fill();
+          ctx.fillStyle = '#3482ff'; rr(ctx, bx, by, Math.max(3, bw * Math.max(0, Math.min(1, cell.bar))), 8, 4); ctx.fill();
+        }
+        cx2 += c.w;
+      });
+      y += h;
+    });
+    return y - y0;
+  }
+
+  function drawFoot(ctx, W, H, dataTime){
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.font = '20px ' + CFONT; ctx.fillStyle = '#98a1b0';
+    ctx.fillText('数据时间 ' + (dataTime || '—'), 34, H - 44);
+    ctx.textAlign = 'right';
+    ctx.fillText('进度云 · xiaochen', W - 34, H - 44);
+  }
+
+  function nowText(){
+    var d = new Date(), p = function(n){ return ('0' + n).slice(-2); };
+    return d.getFullYear() + '-' + p(d.getMonth()+1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+
+  function dataTimeText(){
+    var t = state && state.lastUploaded ? state.lastUploaded : (state ? state.lastModified : 0);
+    if(!t) return '—';
+    var d = new Date(t), p = function(n){ return ('0' + n).slice(-2); };
+    return d.getFullYear() + '-' + p(d.getMonth()+1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+
+  function posterLedger(){
+    var W = 1080, x0 = 32, cw = W - x0 * 2;
+    var ps = parts(), part = (typeof ledgerPart !== 'undefined' && ledgerPart) ? ledgerPart : (ps[0] || '');
+    var periodLabel = (typeof periodMode !== 'undefined' && periodMode === 'last7') ? '近7天' : '本周';
+    var cols = [
+      {label:'工序', w:232, align:'left'},
+      {label:'今日', w:118},
+      {label:periodLabel, w:118},
+      {label:'开累', w:150},
+      {label:'剩余量', w:132},
+      {label:'总量', w:124},
+      {label:'完成率', w:142}
+    ];
+    var t = todayAgg(), w = periodAgg(), a = allAgg();
+    var rows = state.dict.filter(function(d){ return d.part === part; }).map(function(d){
+      var tt = t[d.key] || {main:0, sub:0}, ww = w[d.key] || {main:0, sub:0}, aa = a[d.key] || {main:0, sub:0};
+      var cumM = (Number(d.baseMain) || 0) + aa.main, cumS = (Number(d.baseSub) || 0) + aa.sub;
+      var hasTot = nonZero(d.totalMain) || nonZero(d.totalSub);
+      var mu = d.mainUnit || '', su = d.subUnit || '';
+      var noteOnly = !!d.noteOnly;
+      var leftM = Math.max(0, (Number(d.totalMain) || 0) - cumM);
+      var leftS = Math.max(0, (Number(d.totalSub) || 0) - cumS);
+      var rate = hasTot ? Math.min(1, cumM / (Number(d.totalMain) || 1)) : null;
+      var cells = [
+        {t: d.proc, align:'left'},
+        noteOnly ? {t:'—'} : qCell(tt.main, tt.sub, mu, su),
+        noteOnly ? {t:'—'} : qCell(ww.main, ww.sub, mu, su),
+        noteOnly ? {t:'—'} : qCell(cumM, cumS, mu, su),
+        noteOnly ? {t:'—'} : (hasTot ? ((nonZero(leftM) || nonZero(leftS)) ? qCell(leftM, leftS, mu, su)
+          : {t: fmtNum(0) + mu, s: (su && nonZero(d.totalSub)) ? (fmtNum(0) + su) : ''}) : {t:'待补', c:'#e08a3c'}),
+        noteOnly ? {t:'—'} : (hasTot ? qCell(d.totalMain, d.totalSub, mu, su) : {t:'待补', c:'#e08a3c'}),
+        noteOnly ? {t:'—'} : (rate === null
+          ? {t:'—', c:'#98a1b0'}
+          : {t: Math.round(rate * 100) + '%', b:true, c: rate >= 1 ? '#1f9d63' : '#2b62d9', bar: rate})
+      ];
+      return {cells: cells};
+    });
+    var headY = 190;
+    var th = 56 + rows.reduce(function(s, r){ return s + rowH(r.cells); }, 0);
+    var H = headY + th + 130;
+    var cv = document.createElement('canvas');
+    cv.width = W * 2; cv.height = H * 2;
+    var ctx = cv.getContext('2d');
+    ctx.scale(2, 2);
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+    drawHeader(ctx, W, '三工区施工进度台账', [ '部位：' + (part || '—') + '　|　' + nowText(), '口径：今日 / ' + periodLabel + ' / 开累 / 剩余量 / 总量 / 完成率' ]);
+    drawTable(ctx, x0, headY, cols, rows);
+    drawFoot(ctx, W, H, dataTimeText());
+    return {canvas: cv, name: '台账_' + (part || '全部') + '.png'};
+  }
+
+  function posterCmp(){
+    var W = 1080, x0 = 32;
+    var list = cmpProcList();
+    var proc = cmpProc || (list[0] ? list[0].proc : '');
+    var periodLabel = (typeof periodMode !== 'undefined' && periodMode === 'last7') ? '近7天' : '本周';
+    var cols = [
+      {label:'部位', w:250, align:'left'},
+      {label:'今日', w:112},
+      {label:periodLabel, w:112},
+      {label:'开累', w:150},
+      {label:'剩余量', w:132},
+      {label:'总量', w:120},
+      {label:'完成率', w:150}
+    ];
+    var rows0 = proc ? cmpRows() : [];
+    var sum = {totM:0, totS:0, cumM:0, cumS:0, tM:0, tS:0, wM:0, wS:0, pend:false, mu:'', su:''};
+    var rows = rows0.map(function(r){
+      var d = r.d, mu = d.mainUnit || '', su = d.subUnit || '';
+      sum.totM += r.totM; sum.totS += r.totS; sum.cumM += r.cumM; sum.cumS += r.cumS;
+      sum.tM += r.tM; sum.tS += r.tS; sum.wM += r.wM; sum.wS += r.wS;
+      sum.mu = mu; sum.su = su;
+      var hasTot = r.totM > 0 || r.totS > 0;
+      if(!hasTot) sum.pend = true;
+      var rate = hasTot ? Math.min(1, r.cumM / (r.totM || 1)) : null;
+      return {cells:[
+        {t: r.part, align:'left'},
+        qCell(r.tM, r.tS, mu, su),
+        qCell(r.wM, r.wS, mu, su),
+        qCell(r.cumM, r.cumS, mu, su),
+        hasTot ? ((nonZero(Math.max(0, r.totM - r.cumM)) || nonZero(Math.max(0, r.totS - r.cumS)))
+          ? qCell(Math.max(0, r.totM - r.cumM), Math.max(0, r.totS - r.cumS), mu, su)
+          : {t: fmtNum(0) + mu, s: (su && r.totS > 0) ? (fmtNum(0) + su) : ''}) : {t:'待补', c:'#e08a3c'},
+        hasTot ? qCell(r.totM, r.totS, mu, su) : {t:'待补', c:'#e08a3c'},
+        rate === null ? {t:'—', c:'#98a1b0'} : {t: Math.round(rate*100) + '%', b:true, c: rate>=1?'#1f9d63':'#2b62d9', bar:rate}
+      ]};
+    });
+    if(rows.length){
+      var trate = (!sum.pend && sum.totM > 0) ? Math.min(1, sum.cumM / sum.totM) : null;
+      rows.push({sum:true, cells:[
+        {t:'合计（' + rows.length + '个部位）', align:'left', b:true, c:'#2b3240'},
+        qCell(sum.tM, sum.tS, sum.mu, sum.su),
+        qCell(sum.wM, sum.wS, sum.mu, sum.su),
+        qCell(sum.cumM, sum.cumS, sum.mu, sum.su),
+        sum.pend ? {t:'—', c:'#98a1b0'} : ((nonZero(Math.max(0, sum.totM - sum.cumM)) || nonZero(Math.max(0, sum.totS - sum.cumS)))
+          ? qCell(Math.max(0, sum.totM - sum.cumM), Math.max(0, sum.totS - sum.cumS), sum.mu, sum.su)
+          : {t: fmtNum(0) + sum.mu}),
+        sum.pend ? {t:'—', c:'#98a1b0'} : qCell(sum.totM, sum.totS, sum.mu, sum.su),
+        trate === null ? {t:'—', c:'#98a1b0'} : {t: Math.round(trate*100) + '%', b:true, c:'#2b62d9', bar:trate}
+      ]});
+    }
+    var headY = 190;
+    var th = 56 + rows.reduce(function(s, r){ return s + rowH(r.cells); }, 0);
+    var H = headY + th + 130;
+    var cv = document.createElement('canvas');
+    cv.width = W * 2; cv.height = H * 2;
+    var ctx = cv.getContext('2d');
+    ctx.scale(2, 2);
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+    drawHeader(ctx, W, '同工序跨部位对比', ['工序：' + (proc || '—') + '　|　' + nowText(), '口径：今日 / ' + periodLabel + ' / 开累 / 剩余量 / 总量 / 完成率（按主单位计算）']);
+    if(!rows.length){
+      ctx.textAlign='center'; ctx.font='26px '+CFONT; ctx.fillStyle='#98a1b0';
+      ctx.fillText('暂无可对比的工序', W/2, headY + 90);
+    } else {
+      drawTable(ctx, x0, headY, cols, rows);
+    }
+    drawFoot(ctx, W, H, dataTimeText());
+    return {canvas: cv, name: '同工序_' + (proc || '') + '.png'};
+  }
+
+  function posterReport(){
+    var W = 1080, pad = 40, maxW = W - pad * 2;
+    var isWeek = (typeof repTab !== 'undefined' && repTab === 'week');
+    var text = buildReportText();
+    var lines = String(text || '').split(String.fromCharCode(10));
+    var cvProbe = document.createElement('canvas').getContext('2d');
+    var out = [];
+    lines.forEach(function(ln, idx){
+      var isTitle = idx === 0;
+      var isSec = /^[一二三四五六七八九十]+、/.test(ln);
+      var font = isTitle ? 'bold 34px ' + CFONT : (isSec ? 'bold 27px ' + CFONT : '25px ' + CFONT);
+      cvProbe.font = font;
+      var cur = '', wrapped = [];
+      for(var i = 0; i < ln.length; i++){
+        var ch = ln[i];
+        if(cvProbe.measureText(cur + ch).width > maxW){ wrapped.push(cur); cur = ch; }
+        else cur += ch;
+      }
+      wrapped.push(cur);
+      out.push({lines: wrapped, font: font, title: isTitle, sec: isSec,
+        color: isTitle ? '#20304b' : (isSec ? '#2b62d9' : '#39424f'),
+        mt: isTitle ? 0 : (isSec ? 26 : 8)});
+    });
+    var bodyH = 0;
+    out.forEach(function(b){ bodyH += b.mt + b.lines.length * 38; });
+    var H = 158 + 30 + bodyH + 110;
+    if(H < 700) H = 700;
+    var cv = document.createElement('canvas');
+    cv.width = W * 2; cv.height = Math.round(H) * 2;
+    var ctx = cv.getContext('2d');
+    ctx.scale(2, 2);
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+    drawHeader(ctx, W, isWeek ? '周进度汇报' : '日进度汇报', [nowText(), '三工区施工进度 · 只读查看']);
+    var y = 158 + 40;
+    out.forEach(function(b){
+      y += b.mt;
+      ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+      ctx.font = b.font; ctx.fillStyle = b.color;
+      b.lines.forEach(function(t){
+        ctx.fillText(t, pad, y);
+        y += 38;
+      });
+    });
+    drawFoot(ctx, W, H, dataTimeText());
+    return {canvas: cv, name: (isWeek ? '周进度汇报' : '日进度汇报') + '.png'};
+  }
+
+  function openPoster(obj){
+    var old = el('#roShotMask');
+    if(old) old.remove();
+    var url = obj.canvas.toDataURL('image/png');
+    var w = document.createElement('div');
+    w.id = 'roShotMask';
+    w.innerHTML = '<div class="shot-card">' +
+      '<div class="shot-head"><b>图片已生成</b><span>手机长按图片可保存到相册</span></div>' +
+      '<div class="shot-body"><img id="roShotImg" src="' + url + '" alt="汇报图"></div>' +
+      '<div class="shot-foot"><button type="button" id="roShotSave">下载图片</button><button type="button" id="roShotClose">关闭</button></div>' +
+      '</div>';
+    document.body.appendChild(w);
+    el('#roShotClose').addEventListener('click', function(){ w.remove(); });
+    el('#roShotSave').addEventListener('click', function(){
+      var a = document.createElement('a');
+      a.href = url; a.download = obj.name;
+      document.body.appendChild(a); a.click(); a.remove();
+    });
+    w.addEventListener('click', function(e){ if(e.target === w) w.remove(); });
+  }
+
+  function makePoster(){
+    try{
+      var obj = null;
+      if(roView === 'report') obj = posterReport();
+      else if(roView === 'cmp') obj = posterCmp();
+      else obj = posterLedger();
+      openPoster(obj);
+    }catch(e){
+      alert('图片生成失败：' + ((e && e.message) || e));
+    }
+  }
+
   function mount(){
     try{ buildNav(); buildViews(); }catch(e){}
     var bar = el('#roNav') || el('#view-ledger .mg-bar');
     if(bar && !el('#roBar')){
       var tip = document.createElement('div');
       tip.id = 'roBar';
-      tip.innerHTML = '<span class="roBadge">只读查看</span><span class="roTip" id="roTip">数据来自电脑端发布</span><button type="button" id="roRefresh">刷新</button><button type="button" id="roLock">锁定</button>';
+      tip.innerHTML = '<span class="roBadge">只读查看</span><span class="roTip" id="roTip">数据来自电脑端发布</span><button type="button" id="roShot">生成图片</button><button type="button" id="roRefresh">刷新</button><button type="button" id="roLock">锁定</button>';
       bar.parentNode.insertBefore(tip, bar);
+      var sh = el('#roShot');
+      if(sh) sh.addEventListener('click', function(){ makePoster(); });
       var rf = el('#roRefresh');
       if(rf) rf.addEventListener('click', function(){ refresh(true); });
       var lk = el('#roLock');
