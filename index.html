@@ -3248,7 +3248,7 @@ async function bootApp(){
             if(tip && p.ts){
               var d = new Date(p.ts);
               var pad = function(n){ return ('0'+n).slice(-2); };
-              tip.textContent = '数据时间 ' + d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + '（只读 · 每分钟自动刷新）';
+              tip.textContent = '数据时间 ' + d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
             }
             return true;
           });
