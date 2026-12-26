@@ -554,36 +554,22 @@
 #ledgerBody .cum-desc button{display:none!important}
 #ledgerBody .cum-desc textarea{pointer-events:none;background:#f7f8fa;color:#333}
 #inpReportTitle{pointer-events:none;background:#f7f8fa}
-.wrap{padding-bottom:16px}
+.wrap{padding-bottom:92px}
 #roBar{display:flex;align-items:center;gap:8px;padding:0 2px 10px;font-size:12.5px;color:#7b8394}
 #roBar .roBadge{background:#eaf1ff;color:#3482ff;font-weight:700;border-radius:999px;padding:3px 10px;flex:none}
 #roBar .roTip{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #roBar button{border:0;background:#eaf1ff;color:#3482ff;font-weight:700;border-radius:999px;padding:6px 13px;font-size:12.5px;font-family:inherit;cursor:pointer;flex:none}
-#roShot{background:#3482ff;color:#fff!important}
-#roShotMask{position:fixed;inset:0;z-index:99998;background:rgba(16,22,34,.62);display:flex;align-items:center;justify-content:center;padding:16px}
-#roShotMask .shot-card{width:100%;max-width:520px;max-height:92vh;background:#fff;border-radius:18px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.28)}
-#roShotMask .shot-head{padding:14px 16px 10px;font-size:14px;color:#20293a;display:flex;flex-direction:column;gap:3px}
-#roShotMask .shot-head b{font-size:15px}
-#roShotMask .shot-head span{font-size:12px;color:#8a93a5}
-#roShotMask .shot-body{flex:1 1 auto;overflow:auto;padding:0 12px;background:#f4f6fa}
-#roShotMask .shot-body img{display:block;width:100%;height:auto;border-radius:6px}
-#roShotMask .shot-foot{display:flex;gap:10px;padding:12px 16px 14px}
-#roShotMask .shot-foot button{flex:1;height:42px;border:0;border-radius:12px;font-size:14px;font-weight:700;font-family:inherit;cursor:pointer}
-#roShotMask #roShotSave{background:#3482ff;color:#fff}
-#roShotMask #roShotClose{background:#eef1f6;color:#4a5365}
-#sgqLock{position:fixed;inset:0;z-index:99999;background:linear-gradient(160deg,#eef4ff,#f7f9fc 55%,#eef7f2);display:flex;align-items:center;justify-content:center;padding:22px;font-family:inherit}
-#sgqLock .lk{width:100%;max-width:330px;background:#fff;border-radius:22px;box-shadow:0 18px 50px rgba(20,30,50,.14);padding:24px 22px 20px;text-align:center}
-#sgqLock .lk-logo{font-size:21px;font-weight:800;color:#3482ff;letter-spacing:.5px}
-#sgqLock .lk-sub{font-size:12.5px;color:#8a93a5;margin:6px 0 20px}
-#sgqLock input{width:100%;box-sizing:border-box;height:44px;border:1px solid #e3e8f0;border-radius:12px;padding:0 14px;font-size:15px;text-align:center;letter-spacing:2px;outline:none;font-family:inherit}
-#sgqLock input:focus{border-color:#3482ff;box-shadow:0 0 0 3px rgba(52,130,255,.12)}
-#sgqLock button{width:100%;height:44px;margin-top:12px;border:0;border-radius:12px;background:#3482ff;color:#fff;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer}
-#sgqLock button:disabled{opacity:.6}
-#sgqLock .lk-msg{margin-top:12px;font-size:12.5px;color:#e5484d;min-height:17px;line-height:1.4}
-#sgqLock .lk-tip{margin-top:14px;font-size:11.5px;color:#9aa3b2;line-height:1.5}
-#roNav{display:flex;gap:8px;padding:2px 0 10px}
-#roNav button{flex:1 1 0;min-width:0;height:38px;padding:0 6px;border-radius:12px;border:1px solid #e6ecf5;background:#fff;color:#4a5365;font-size:13.5px;font-weight:600;font-family:inherit;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#roNav button.on{background:#3482ff;border-color:#3482ff;color:#fff;box-shadow:0 4px 12px rgba(52,130,255,.28)}
+#roNav{position:fixed;left:0;right:0;bottom:0;z-index:9999;display:flex;background:#fff;
+  max-width:980px;margin:0 auto;border-top:1px solid #e9edf4;
+  box-shadow:0 -1px 8px rgba(15,20,30,.06);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+#roNav button{flex:1 1 0;min-width:0;border:0;background:none;display:flex;flex-direction:column;
+  align-items:center;gap:3px;padding:5px 0 4px;cursor:pointer;color:#8a93a5;
+  font-family:inherit;font-size:11px;font-weight:600;-webkit-tap-highlight-color:transparent}
+#roNav button svg{width:22px;height:22px;display:block;stroke:currentColor;fill:none;
+  stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#roNav button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;line-height:1.2}
+#roNav button.on{color:#3482ff}
+#roNav button.on svg{stroke-width:1.9}
 .ro-page{background:#fff;border-radius:18px;padding:16px;margin-top:12px;box-shadow:0 6px 22px rgba(20,30,50,.07)}
 #roViewReport #reportCard,#roViewCmp .cmp-card{max-width:none;max-height:none;width:100%;box-shadow:none;border-radius:0;padding:0;background:transparent;overflow:visible}
 #roViewReport .drawer{max-height:none;box-shadow:none;background:transparent;animation:none;width:100%;max-width:100%}
@@ -3106,6 +3092,7 @@ async function bootApp(){
   var RAW = "https://gist.githubusercontent.com/cxdgit5107/37825b0ca3779627d1f3d1c219b14423/raw/sgq_view.json";
   var API = "https://api.github.com/gists/37825b0ca3779627d1f3d1c219b14423";
   var SKEY = "sgq_pub_pwd";
+  var PWD_EMBED = "ztbj";
   var enc = new TextEncoder();
   var noop = function(){};
   ['commitLocal','saveAll','markModified','savePlan','saveLocal','wdUpload','wdDownload',
@@ -3177,14 +3164,18 @@ async function bootApp(){
 
   function buildNav(){
     if(el('#roNav')) return;
-    var led = document.getElementById('view-ledger');
-    if(!led) return;
-    var nav = document.createElement('div');
+    var ICONS = {
+      report: '<svg viewBox="0 0 24 24"><path d="M9 6.5h10M9 12h10M9 17.5h6"/><circle cx="5" cy="6.5" r="1.35"/><circle cx="5" cy="12" r="1.35"/><circle cx="5" cy="17.5" r="1.35"/></svg>',
+      ledger: '<svg viewBox="0 0 24 24"><path d="M3.8 20h16.4"/><rect x="5.6" y="13" width="3.4" height="6" rx="1.2"/><rect x="10.3" y="8" width="3.4" height="11" rx="1.2"/><rect x="15" y="10.5" width="3.4" height="8.5" rx="1.2"/></svg>',
+      cmp: '<svg viewBox="0 0 24 24"><path d="M12 3.6v16.8"/><rect x="3.4" y="9.4" width="5.8" height="10.6" rx="1.5"/><rect x="14.8" y="5.8" width="5.8" height="14.2" rx="1.5"/></svg>'
+    };
+    var TABS = [['report','进度汇报'],['ledger','台账工序'],['cmp','同工序']];
+    var nav = document.createElement('nav');
     nav.id = 'roNav';
-    nav.innerHTML = '<button type="button" data-v="ledger" class="on">台账工序</button>' +
-                    '<button type="button" data-v="report">进度汇报</button>' +
-                    '<button type="button" data-v="cmp">同工序</button>';
-    led.parentNode.insertBefore(nav, led);
+    nav.innerHTML = TABS.map(function(t){
+      return '<button type="button" data-v="' + t[0] + '">' + ICONS[t[0]] + '<span>' + t[1] + '</span></button>';
+    }).join('');
+    document.documentElement.appendChild(nav);
     nav.addEventListener('click', function(e){
       var b = e.target && e.target.closest ? e.target.closest('button') : null;
       if(b && b.getAttribute('data-v')) show(b.getAttribute('data-v'));
@@ -3269,335 +3260,16 @@ async function bootApp(){
     });
   }
 
-  /* ---------- 生成汇报图 / 台账图（纯 Canvas 绘制，不依赖外部库） ---------- */
-  var CFONT = '"Microsoft YaHei","PingFang SC","Hiragino Sans GB",sans-serif';
-
-  function rr(ctx, x, y, w, h, r){
-    var rr2 = Math.min(r, h/2, w/2);
-    ctx.beginPath();
-    ctx.moveTo(x+rr2, y);
-    ctx.lineTo(x+w-rr2, y); ctx.quadraticCurveTo(x+w, y, x+w, y+rr2);
-    ctx.lineTo(x+w, y+h-rr2); ctx.quadraticCurveTo(x+w, y+h, x+w-rr2, y+h);
-    ctx.lineTo(x+rr2, y+h); ctx.quadraticCurveTo(x, y+h, x, y+h-rr2);
-    ctx.lineTo(x, y+rr2); ctx.quadraticCurveTo(x, y, x+rr2, y);
-    ctx.closePath();
-  }
-
-  function qCell(m, s, mu, su){
-    var main = (nonZero(m) ? (fmtNum(m) + (mu || '')) : '');
-    var sub = (su && nonZero(s)) ? (fmtNum(s) + su) : '';
-    return {t: main || '—', s: sub};
-  }
-
-  function rowH(cells){
-    var hasSub = false, hasBar = false;
-    cells.forEach(function(c){
-      if(!c) return;
-      if(c.s) hasSub = true;
-      if(c.bar !== undefined && c.bar !== null) hasBar = true;
-    });
-    return 46 + (hasSub ? 22 : 0) + (hasBar ? 28 : 0);
-  }
-
-  function drawHeader(ctx, W, title, subLines){
-    var g = ctx.createLinearGradient(0, 0, W, 180);
-    g.addColorStop(0, '#2f6fe0'); g.addColorStop(1, '#3f9df0');
-    ctx.fillStyle = g; ctx.fillRect(0, 0, W, 158);
-    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-    ctx.fillStyle = '#fff'; ctx.font = 'bold 38px ' + CFONT;
-    ctx.fillText(title, 34, 58);
-    ctx.font = '22px ' + CFONT; ctx.fillStyle = 'rgba(255,255,255,.94)';
-    subLines.forEach(function(t, i){ ctx.fillText(t, 34, 106 + i * 28); });
-  }
-
-  function drawTable(ctx, x0, y0, cols, rows){
-    var w = 0;
-    cols.forEach(function(c){ w += c.w; });
-    var headH = 56;
-    ctx.fillStyle = '#eef4ff';
-    rr(ctx, x0, y0, w, headH, 10); ctx.fill();
-    ctx.fillStyle = '#3f7ae0'; ctx.font = 'bold 24px ' + CFONT;
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    var cx = x0;
-    cols.forEach(function(c){
-      if(c.align === 'left'){ ctx.textAlign = 'left'; ctx.fillText(c.label, cx + 16, y0 + headH/2); }
-      else { ctx.textAlign = 'center'; ctx.fillText(c.label, cx + c.w/2, y0 + headH/2); }
-      cx += c.w;
-    });
-    var y = y0 + headH;
-    rows.forEach(function(r, i){
-      var h = rowH(r.cells);
-      if(i % 2 === 1){ ctx.fillStyle = '#fafbfd'; ctx.fillRect(x0, y, w, h); }
-      ctx.strokeStyle = '#eef1f6'; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.moveTo(x0, y + h - 0.5); ctx.lineTo(x0 + w, y + h - 0.5); ctx.stroke();
-      var cx2 = x0;
-      cols.forEach(function(c, j){
-        var cell = r.cells[j] || {};
-        var left = c.align === 'left';
-        var tx = left ? cx2 + 16 : cx2 + c.w/2;
-        var hasBar = cell.bar !== undefined && cell.bar !== null;
-        var hh = 26 + (cell.s ? 24 : 0) + (hasBar ? 20 : 0);
-        var top = y + (h - hh) / 2;
-        ctx.textAlign = left ? 'left' : 'center';
-        if(cell.t !== undefined && cell.t !== null){
-          ctx.font = (cell.b ? 'bold ' : '') + '25px ' + CFONT;
-          ctx.fillStyle = cell.c || '#2b3240';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(String(cell.t), tx, top + 13);
-        }
-        if(cell.s){
-          ctx.font = '20px ' + CFONT; ctx.fillStyle = '#8a93a5'; ctx.textBaseline = 'middle';
-          ctx.fillText(cell.s, tx, top + 13 + 24);
-        }
-        if(hasBar){
-          var bw = 78, bx = tx - bw/2, by = top + 26 + (cell.s ? 24 : 0) + 5;
-          ctx.fillStyle = '#e8eef8'; rr(ctx, bx, by, bw, 8, 4); ctx.fill();
-          ctx.fillStyle = '#3482ff'; rr(ctx, bx, by, Math.max(3, bw * Math.max(0, Math.min(1, cell.bar))), 8, 4); ctx.fill();
-        }
-        cx2 += c.w;
-      });
-      y += h;
-    });
-    return y - y0;
-  }
-
-  function drawFoot(ctx, W, H, dataTime){
-    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-    ctx.font = '20px ' + CFONT; ctx.fillStyle = '#98a1b0';
-    ctx.fillText('数据时间 ' + (dataTime || '—'), 34, H - 44);
-    ctx.textAlign = 'right';
-    ctx.fillText('进度云 · xiaochen', W - 34, H - 44);
-  }
-
-  function nowText(){
-    var d = new Date(), p = function(n){ return ('0' + n).slice(-2); };
-    return d.getFullYear() + '-' + p(d.getMonth()+1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
-  }
-
-  function dataTimeText(){
-    var t = state && state.lastUploaded ? state.lastUploaded : (state ? state.lastModified : 0);
-    if(!t) return '—';
-    var d = new Date(t), p = function(n){ return ('0' + n).slice(-2); };
-    return d.getFullYear() + '-' + p(d.getMonth()+1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
-  }
-
-  function posterLedger(){
-    var W = 1080, x0 = 32, cw = W - x0 * 2;
-    var ps = parts(), part = (typeof ledgerPart !== 'undefined' && ledgerPart) ? ledgerPart : (ps[0] || '');
-    var periodLabel = (typeof periodMode !== 'undefined' && periodMode === 'last7') ? '近7天' : '本周';
-    var cols = [
-      {label:'工序', w:232, align:'left'},
-      {label:'今日', w:118},
-      {label:periodLabel, w:118},
-      {label:'开累', w:150},
-      {label:'剩余量', w:132},
-      {label:'总量', w:124},
-      {label:'完成率', w:142}
-    ];
-    var t = todayAgg(), w = periodAgg(), a = allAgg();
-    var rows = state.dict.filter(function(d){ return d.part === part; }).map(function(d){
-      var tt = t[d.key] || {main:0, sub:0}, ww = w[d.key] || {main:0, sub:0}, aa = a[d.key] || {main:0, sub:0};
-      var cumM = (Number(d.baseMain) || 0) + aa.main, cumS = (Number(d.baseSub) || 0) + aa.sub;
-      var hasTot = nonZero(d.totalMain) || nonZero(d.totalSub);
-      var mu = d.mainUnit || '', su = d.subUnit || '';
-      var noteOnly = !!d.noteOnly;
-      var leftM = Math.max(0, (Number(d.totalMain) || 0) - cumM);
-      var leftS = Math.max(0, (Number(d.totalSub) || 0) - cumS);
-      var rate = hasTot ? Math.min(1, cumM / (Number(d.totalMain) || 1)) : null;
-      var cells = [
-        {t: d.proc, align:'left'},
-        noteOnly ? {t:'—'} : qCell(tt.main, tt.sub, mu, su),
-        noteOnly ? {t:'—'} : qCell(ww.main, ww.sub, mu, su),
-        noteOnly ? {t:'—'} : qCell(cumM, cumS, mu, su),
-        noteOnly ? {t:'—'} : (hasTot ? ((nonZero(leftM) || nonZero(leftS)) ? qCell(leftM, leftS, mu, su)
-          : {t: fmtNum(0) + mu, s: (su && nonZero(d.totalSub)) ? (fmtNum(0) + su) : ''}) : {t:'待补', c:'#e08a3c'}),
-        noteOnly ? {t:'—'} : (hasTot ? qCell(d.totalMain, d.totalSub, mu, su) : {t:'待补', c:'#e08a3c'}),
-        noteOnly ? {t:'—'} : (rate === null
-          ? {t:'—', c:'#98a1b0'}
-          : {t: Math.round(rate * 100) + '%', b:true, c: rate >= 1 ? '#1f9d63' : '#2b62d9', bar: rate})
-      ];
-      return {cells: cells};
-    });
-    var headY = 190;
-    var th = 56 + rows.reduce(function(s, r){ return s + rowH(r.cells); }, 0);
-    var H = headY + th + 130;
-    var cv = document.createElement('canvas');
-    cv.width = W * 2; cv.height = H * 2;
-    var ctx = cv.getContext('2d');
-    ctx.scale(2, 2);
-    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
-    drawHeader(ctx, W, '三工区施工进度台账', [ '部位：' + (part || '—') + '　|　' + nowText(), '口径：今日 / ' + periodLabel + ' / 开累 / 剩余量 / 总量 / 完成率' ]);
-    drawTable(ctx, x0, headY, cols, rows);
-    drawFoot(ctx, W, H, dataTimeText());
-    return {canvas: cv, name: '台账_' + (part || '全部') + '.png'};
-  }
-
-  function posterCmp(){
-    var W = 1080, x0 = 32;
-    var list = cmpProcList();
-    var proc = cmpProc || (list[0] ? list[0].proc : '');
-    var periodLabel = (typeof periodMode !== 'undefined' && periodMode === 'last7') ? '近7天' : '本周';
-    var cols = [
-      {label:'部位', w:250, align:'left'},
-      {label:'今日', w:112},
-      {label:periodLabel, w:112},
-      {label:'开累', w:150},
-      {label:'剩余量', w:132},
-      {label:'总量', w:120},
-      {label:'完成率', w:150}
-    ];
-    var rows0 = proc ? cmpRows() : [];
-    var sum = {totM:0, totS:0, cumM:0, cumS:0, tM:0, tS:0, wM:0, wS:0, pend:false, mu:'', su:''};
-    var rows = rows0.map(function(r){
-      var d = r.d, mu = d.mainUnit || '', su = d.subUnit || '';
-      sum.totM += r.totM; sum.totS += r.totS; sum.cumM += r.cumM; sum.cumS += r.cumS;
-      sum.tM += r.tM; sum.tS += r.tS; sum.wM += r.wM; sum.wS += r.wS;
-      sum.mu = mu; sum.su = su;
-      var hasTot = r.totM > 0 || r.totS > 0;
-      if(!hasTot) sum.pend = true;
-      var rate = hasTot ? Math.min(1, r.cumM / (r.totM || 1)) : null;
-      return {cells:[
-        {t: r.part, align:'left'},
-        qCell(r.tM, r.tS, mu, su),
-        qCell(r.wM, r.wS, mu, su),
-        qCell(r.cumM, r.cumS, mu, su),
-        hasTot ? ((nonZero(Math.max(0, r.totM - r.cumM)) || nonZero(Math.max(0, r.totS - r.cumS)))
-          ? qCell(Math.max(0, r.totM - r.cumM), Math.max(0, r.totS - r.cumS), mu, su)
-          : {t: fmtNum(0) + mu, s: (su && r.totS > 0) ? (fmtNum(0) + su) : ''}) : {t:'待补', c:'#e08a3c'},
-        hasTot ? qCell(r.totM, r.totS, mu, su) : {t:'待补', c:'#e08a3c'},
-        rate === null ? {t:'—', c:'#98a1b0'} : {t: Math.round(rate*100) + '%', b:true, c: rate>=1?'#1f9d63':'#2b62d9', bar:rate}
-      ]};
-    });
-    if(rows.length){
-      var trate = (!sum.pend && sum.totM > 0) ? Math.min(1, sum.cumM / sum.totM) : null;
-      rows.push({sum:true, cells:[
-        {t:'合计（' + rows.length + '个部位）', align:'left', b:true, c:'#2b3240'},
-        qCell(sum.tM, sum.tS, sum.mu, sum.su),
-        qCell(sum.wM, sum.wS, sum.mu, sum.su),
-        qCell(sum.cumM, sum.cumS, sum.mu, sum.su),
-        sum.pend ? {t:'—', c:'#98a1b0'} : ((nonZero(Math.max(0, sum.totM - sum.cumM)) || nonZero(Math.max(0, sum.totS - sum.cumS)))
-          ? qCell(Math.max(0, sum.totM - sum.cumM), Math.max(0, sum.totS - sum.cumS), sum.mu, sum.su)
-          : {t: fmtNum(0) + sum.mu}),
-        sum.pend ? {t:'—', c:'#98a1b0'} : qCell(sum.totM, sum.totS, sum.mu, sum.su),
-        trate === null ? {t:'—', c:'#98a1b0'} : {t: Math.round(trate*100) + '%', b:true, c:'#2b62d9', bar:trate}
-      ]});
-    }
-    var headY = 190;
-    var th = 56 + rows.reduce(function(s, r){ return s + rowH(r.cells); }, 0);
-    var H = headY + th + 130;
-    var cv = document.createElement('canvas');
-    cv.width = W * 2; cv.height = H * 2;
-    var ctx = cv.getContext('2d');
-    ctx.scale(2, 2);
-    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
-    drawHeader(ctx, W, '同工序跨部位对比', ['工序：' + (proc || '—') + '　|　' + nowText(), '口径：今日 / ' + periodLabel + ' / 开累 / 剩余量 / 总量 / 完成率（按主单位计算）']);
-    if(!rows.length){
-      ctx.textAlign='center'; ctx.font='26px '+CFONT; ctx.fillStyle='#98a1b0';
-      ctx.fillText('暂无可对比的工序', W/2, headY + 90);
-    } else {
-      drawTable(ctx, x0, headY, cols, rows);
-    }
-    drawFoot(ctx, W, H, dataTimeText());
-    return {canvas: cv, name: '同工序_' + (proc || '') + '.png'};
-  }
-
-  function posterReport(){
-    var W = 1080, pad = 40, maxW = W - pad * 2;
-    var isWeek = (typeof repTab !== 'undefined' && repTab === 'week');
-    var text = buildReportText();
-    var lines = String(text || '').split(String.fromCharCode(10));
-    var cvProbe = document.createElement('canvas').getContext('2d');
-    var out = [];
-    lines.forEach(function(ln, idx){
-      var isTitle = idx === 0;
-      var isSec = /^[一二三四五六七八九十]+、/.test(ln);
-      var font = isTitle ? 'bold 34px ' + CFONT : (isSec ? 'bold 27px ' + CFONT : '25px ' + CFONT);
-      cvProbe.font = font;
-      var cur = '', wrapped = [];
-      for(var i = 0; i < ln.length; i++){
-        var ch = ln[i];
-        if(cvProbe.measureText(cur + ch).width > maxW){ wrapped.push(cur); cur = ch; }
-        else cur += ch;
-      }
-      wrapped.push(cur);
-      out.push({lines: wrapped, font: font, title: isTitle, sec: isSec,
-        color: isTitle ? '#20304b' : (isSec ? '#2b62d9' : '#39424f'),
-        mt: isTitle ? 0 : (isSec ? 26 : 8)});
-    });
-    var bodyH = 0;
-    out.forEach(function(b){ bodyH += b.mt + b.lines.length * 38; });
-    var H = 158 + 30 + bodyH + 110;
-    if(H < 700) H = 700;
-    var cv = document.createElement('canvas');
-    cv.width = W * 2; cv.height = Math.round(H) * 2;
-    var ctx = cv.getContext('2d');
-    ctx.scale(2, 2);
-    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
-    drawHeader(ctx, W, isWeek ? '周进度汇报' : '日进度汇报', [nowText(), '三工区施工进度 · 只读查看']);
-    var y = 158 + 40;
-    out.forEach(function(b){
-      y += b.mt;
-      ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-      ctx.font = b.font; ctx.fillStyle = b.color;
-      b.lines.forEach(function(t){
-        ctx.fillText(t, pad, y);
-        y += 38;
-      });
-    });
-    drawFoot(ctx, W, H, dataTimeText());
-    return {canvas: cv, name: (isWeek ? '周进度汇报' : '日进度汇报') + '.png'};
-  }
-
-  function openPoster(obj){
-    var old = el('#roShotMask');
-    if(old) old.remove();
-    var url = obj.canvas.toDataURL('image/png');
-    var w = document.createElement('div');
-    w.id = 'roShotMask';
-    w.innerHTML = '<div class="shot-card">' +
-      '<div class="shot-head"><b>图片已生成</b><span>手机长按图片可保存到相册</span></div>' +
-      '<div class="shot-body"><img id="roShotImg" src="' + url + '" alt="汇报图"></div>' +
-      '<div class="shot-foot"><button type="button" id="roShotSave">下载图片</button><button type="button" id="roShotClose">关闭</button></div>' +
-      '</div>';
-    document.body.appendChild(w);
-    el('#roShotClose').addEventListener('click', function(){ w.remove(); });
-    el('#roShotSave').addEventListener('click', function(){
-      var a = document.createElement('a');
-      a.href = url; a.download = obj.name;
-      document.body.appendChild(a); a.click(); a.remove();
-    });
-    w.addEventListener('click', function(e){ if(e.target === w) w.remove(); });
-  }
-
-  function makePoster(){
-    try{
-      var obj = null;
-      if(roView === 'report') obj = posterReport();
-      else if(roView === 'cmp') obj = posterCmp();
-      else obj = posterLedger();
-      openPoster(obj);
-    }catch(e){
-      alert('图片生成失败：' + ((e && e.message) || e));
-    }
-  }
-
   function mount(){
     try{ buildNav(); buildViews(); }catch(e){}
-    var bar = el('#roNav') || el('#view-ledger .mg-bar');
-    if(bar && !el('#roBar')){
+    var wrapEl = el('.wrap') || (el('#view-ledger') ? el('#view-ledger').parentNode : null);
+    if(wrapEl && !el('#roBar')){
       var tip = document.createElement('div');
       tip.id = 'roBar';
-      tip.innerHTML = '<span class="roBadge">只读查看</span><span class="roTip" id="roTip">数据来自电脑端发布</span><button type="button" id="roShot">生成图片</button><button type="button" id="roRefresh">刷新</button><button type="button" id="roLock">锁定</button>';
-      bar.parentNode.insertBefore(tip, bar);
-      var sh = el('#roShot');
-      if(sh) sh.addEventListener('click', function(){ makePoster(); });
+      tip.innerHTML = '<span class="roBadge">只读查看</span><span class="roTip" id="roTip">正在读取数据…</span><button type="button" id="roRefresh">刷新</button>';
+      wrapEl.insertBefore(tip, wrapEl.firstChild);
       var rf = el('#roRefresh');
       if(rf) rf.addEventListener('click', function(){ refresh(true); });
-      var lk = el('#roLock');
-      if(lk) lk.addEventListener('click', function(){
-        try{ sessionStorage.removeItem(SKEY); }catch(e){}
-        location.reload();
-      });
     }
     var ta = el('#ledgerBody .cum-desc textarea');
     if(ta){ ta.setAttribute('readonly','readonly'); ta.placeholder=''; }
@@ -3616,7 +3288,7 @@ async function bootApp(){
     var card = sec.querySelector('.card'), body = document.getElementById('ledgerBody');
     if(!card || !body) return;
     card.style.height = 'auto';
-    var h = Math.max(260, Math.round(window.innerHeight - card.getBoundingClientRect().top - 16));
+    var h = Math.max(260, Math.round(window.innerHeight - card.getBoundingClientRect().top - 92));
     card.style.height = h + 'px';
     card.style.display = 'flex'; card.style.flexDirection = 'column';
     body.style.flex = '1 1 auto'; body.style.minHeight = '0'; body.style.overflowY = 'auto';
@@ -3624,67 +3296,24 @@ async function bootApp(){
   window.fitLedgerPage = fitLedger;
 
   function refresh(manual){
-    var pwd = '';
-    try{ pwd = sessionStorage.getItem(SKEY) || ''; }catch(e){}
-    if(!pwd) return;
-    unlock(pwd, true).then(function(ok){
+    unlock(PWD_EMBED, true).then(function(ok){
       if(!ok && manual) alert('刷新失败，请检查网络后重试');
       if(ok) mount();
     });
-  }
-
-  function showLock(err){
-    if(!el('#sgqLock')){
-      var w = document.createElement('div');
-      w.id = 'sgqLock';
-      w.innerHTML = '<div class="lk">' +
-        '<div class="lk-logo">进度云</div>' +
-        '<div class="lk-sub">三工区施工进度 · 只读查看</div>' +
-        '<input id="sgqPwd" type="password" placeholder="请输入查看口令" autocomplete="current-password">' +
-        '<button type="button" id="sgqGo">进入查看</button>' +
-        '<div class="lk-msg" id="sgqMsg"></div>' +
-        '<div class="lk-tip">数据由电脑端软件自动发布，内容已加密，口令由负责人保管。</div>' +
-        '</div>';
-      document.body.appendChild(w);
-      var go = function(){
-        var pwd = (el('#sgqPwd').value || '').trim();
-        if(!pwd){ el('#sgqMsg').textContent = '请输入口令'; return; }
-        el('#sgqGo').disabled = true;
-        el('#sgqMsg').style.color = '#8a93a5';
-        el('#sgqMsg').textContent = '正在读取数据…';
-        unlock(pwd, false).then(function(){
-          w.remove();
-          try{ switchView('ledger'); }catch(e){}
-          mount();
-        }).catch(function(e){
-          el('#sgqGo').disabled = false;
-          el('#sgqMsg').style.color = '#e5484d';
-          el('#sgqMsg').textContent = (e && e.message) || '读取失败';
-        });
-      };
-      el('#sgqGo').addEventListener('click', go);
-      el('#sgqPwd').addEventListener('keydown', function(e){ if(e.key === 'Enter') go(); });
-      setTimeout(function(){ try{ el('#sgqPwd').focus(); }catch(e){} }, 200);
-    }
-    if(err){ el('#sgqMsg').textContent = err; }
   }
 
   window.addEventListener('load', function(){
     setTimeout(function(){
       try{ switchView('ledger'); }catch(e){}
       mount();
-      var hash = (location.hash || '').replace('#','').trim();
-      var saved = '';
-      try{ saved = sessionStorage.getItem(SKEY) || ''; }catch(e){}
-      var pwd = saved || hash;
-      if(pwd){
-        unlock(pwd, true).then(function(ok){
-          if(!ok) showLock('口令不正确或网络异常，请重新输入');
-          else { try{ switchView('ledger'); }catch(e){} mount(); }
-        });
-      } else {
-        showLock('');
-      }
+      unlock(PWD_EMBED, false).then(function(){
+        try{ switchView('ledger'); }catch(e){}
+        mount();
+        show('ledger');
+      }).catch(function(e){
+        var tip = el('#roTip');
+        if(tip) tip.textContent = '读取失败：' + ((e && e.message) || e) + '（点刷新重试）';
+      });
       setInterval(function(){ refresh(false); }, 60000);
       window.addEventListener('resize', function(){ setTimeout(fitLedger, 120); });
     }, 350);
