@@ -569,6 +569,23 @@
 #sgqLock button:disabled{opacity:.6}
 #sgqLock .lk-msg{margin-top:12px;font-size:12.5px;color:#e5484d;min-height:17px;line-height:1.4}
 #sgqLock .lk-tip{margin-top:14px;font-size:11.5px;color:#9aa3b2;line-height:1.5}
+#roNav{display:flex;gap:8px;padding:2px 0 10px}
+#roNav button{flex:1 1 0;min-width:0;height:38px;padding:0 6px;border-radius:12px;border:1px solid #e6ecf5;background:#fff;color:#4a5365;font-size:13.5px;font-weight:600;font-family:inherit;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#roNav button.on{background:#3482ff;border-color:#3482ff;color:#fff;box-shadow:0 4px 12px rgba(52,130,255,.28)}
+.ro-page{background:#fff;border-radius:18px;padding:16px;margin-top:12px;box-shadow:0 6px 22px rgba(20,30,50,.07)}
+#roViewReport #reportCard,#roViewCmp .cmp-card{max-width:none;max-height:none;width:100%;box-shadow:none;border-radius:0;padding:0;background:transparent;overflow:visible}
+#roViewReport .drawer{max-height:none;box-shadow:none;background:transparent;animation:none;width:100%;max-width:100%}
+#roViewReport .drawer-grab{display:none}
+#roViewReport .drawer-body{max-height:none;overflow:visible;padding:12px 0 0}
+#roViewReport .report-title-edit,#roViewReport .rep-tabs,#roViewReport .rep-range{padding-left:0;padding-right:0}
+#roViewReport .drawer-head{padding:0 0 10px;border-bottom:1px solid #eceff4}
+#roViewForCmp .modal-body,#roViewCmp .modal-body{padding:0;overflow:visible}
+#roViewCmp #cmpBody{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:2px}
+#roViewCmp .cmp-hint{font-size:12px;color:#7b8394;line-height:1.45;margin:0 0 8px}
+#roViewCmp .part-tabs{padding:0 0 6px;flex-wrap:wrap}
+#roViewReport #btnRepClose,#roViewCmp #cmpClose{display:none!important}
+#btnProcCmp{display:none!important}
+#roViewReport .dh-title,#roViewCmp .modal-head span{font-size:16px;font-weight:800;color:#1f2533}
 </style>
 </head>
 <body>
@@ -3143,6 +3160,75 @@ async function bootApp(){
   }
 
   var lastTs = 0;
+  var roView = 'ledger';
+  var RO_MAP = {'ledger':'view-ledger','report':'roViewReport','cmp':'roViewCmp'};
+
+  function buildNav(){
+    if(el('#roNav')) return;
+    var led = document.getElementById('view-ledger');
+    if(!led) return;
+    var nav = document.createElement('div');
+    nav.id = 'roNav';
+    nav.innerHTML = '<button type="button" data-v="ledger" class="on">台账工序</button>' +
+                    '<button type="button" data-v="report">进度汇报</button>' +
+                    '<button type="button" data-v="cmp">同工序</button>';
+    led.parentNode.insertBefore(nav, led);
+    nav.addEventListener('click', function(e){
+      var b = e.target && e.target.closest ? e.target.closest('button') : null;
+      if(b && b.getAttribute('data-v')) show(b.getAttribute('data-v'));
+    });
+  }
+
+  function buildViews(){
+    var led = document.getElementById('view-ledger');
+    if(!led || el('#roViewReport')) return;
+    var rep = document.createElement('section');
+    rep.id = 'roViewReport'; rep.className = 'ro-page hidden';
+    led.parentNode.insertBefore(rep, led.nextSibling);
+    try{ ensureReportCard(); }catch(e){}
+    var card = document.getElementById('reportCard');
+    if(card){
+      var ov = document.getElementById('repModalMask');
+      if(ov){ ov.classList.add('hidden'); ov.style.display = 'none'; }
+      rep.appendChild(card);
+    }
+    var cmp = document.createElement('section');
+    cmp.id = 'roViewCmp'; cmp.className = 'ro-page hidden';
+    led.parentNode.insertBefore(cmp, rep.nextSibling);
+    var cc = document.querySelector('#procCmpModal .cmp-card');
+    if(cc) cmp.appendChild(cc);
+    var modal = document.getElementById('procCmpModal');
+    if(modal) modal.classList.add('hidden');
+  }
+
+  function show(v){
+    if(!RO_MAP[v]) v = 'ledger';
+    roView = v;
+    Object.keys(RO_MAP).forEach(function(k){
+      var n = document.getElementById(RO_MAP[k]);
+      if(n) n.classList.toggle('hidden', k !== v);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('#roNav button'), function(b){
+      b.classList.toggle('on', b.getAttribute('data-v') === v);
+    });
+    if(v === 'report'){
+      try{
+        var t = document.getElementById('inpReportTitle');
+        if(t && !t.value && typeof reportTitle === 'function') t.value = reportTitle();
+        renderReport();
+      }catch(e){}
+    }else if(v === 'cmp'){
+      try{
+        var list = cmpProcList();
+        if(list.length && (!cmpProc || !list.some(function(x){ return x.proc === cmpProc; }))) cmpProc = list[0].proc;
+        renderCmp();
+      }catch(e){}
+    }else{
+      try{ fitLedger(); }catch(e){}
+    }
+    window.scrollTo(0, 0);
+  }
+
   function unlock(pwd, silent){
     return fetchPayload().then(function(p){
       return sha256(enc.encode(pwd + p.salt)).then(function(key){
@@ -3172,17 +3258,13 @@ async function bootApp(){
   }
 
   function mount(){
-    var bar = el('#view-ledger .mg-bar');
+    try{ buildNav(); buildViews(); }catch(e){}
+    var bar = el('#roNav') || el('#view-ledger .mg-bar');
     if(bar && !el('#roBar')){
       var tip = document.createElement('div');
       tip.id = 'roBar';
       tip.innerHTML = '<span class="roBadge">只读查看</span><span class="roTip" id="roTip">数据来自电脑端发布</span><button type="button" id="roRefresh">刷新</button><button type="button" id="roLock">锁定</button>';
       bar.parentNode.insertBefore(tip, bar);
-      var rep = document.createElement('button');
-      rep.type = 'button'; rep.id = 'roRep'; rep.className = 'btn ghost small'; rep.textContent = '进度汇报';
-      rep.addEventListener('click', function(){ try{ openReportDrawer(); }catch(e){} });
-      var cmp = el('#btnProcCmp');
-      if(cmp && cmp.parentNode === bar) bar.insertBefore(rep, cmp); else bar.appendChild(rep);
       var rf = el('#roRefresh');
       if(rf) rf.addEventListener('click', function(){ refresh(true); });
       var lk = el('#roLock');
@@ -3199,7 +3281,7 @@ async function bootApp(){
     Array.prototype.forEach.call(document.querySelectorAll('#ledgerBody .meta'), function(n){
       if((n.textContent||'').indexOf('可手动修改') >= 0) n.textContent = '开累概况（按部位汇总）';
     });
-    try{ fitLedger(); }catch(e){}
+    show(roView);
   }
 
   function fitLedger(){
@@ -3221,6 +3303,7 @@ async function bootApp(){
     if(!pwd) return;
     unlock(pwd, true).then(function(ok){
       if(!ok && manual) alert('刷新失败，请检查网络后重试');
+      if(ok) mount();
     });
   }
 
